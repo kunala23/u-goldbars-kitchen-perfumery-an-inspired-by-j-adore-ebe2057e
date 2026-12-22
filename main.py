@@ -1,30 +1,31 @@
-#!/usr/bin/env python3
-"""Write an original inspired-by perfume recipe to /output/entry.txt."""
-
 import os
+import stat
 from pathlib import Path
 
-ENTRY = """Golden Orchard Hour - original, inspired by J'adore's public notes, not its formula. One 10 ml spray; fragrance/essential oils, in drops.
-Top: pear 2, melon 1, magnolia 2, peach 2, mandarin 2, bergamot 1.
-Heart: jasmine 4, lily-of-the-valley 2, tuberose 3, freesia 2, rose 2, orchid 1, plum 1, violet 1.
-Base: musk 4, vanilla 3, cedar 2, blackberry 1. Carrier: 8 ml perfumer's alcohol.
-Method: Add the base oils to the bottle and swirl, then the heart oils and swirl again. Add the top oils last, pour in the alcohol, cap, and shake for 30 seconds.
-Macerate 3 weeks in a dark cupboard, shaking every few days, until the alcohol edge softens into the jasmine-musk core.
-Patch test on your inner elbow; wait 24 hours, and stop if it itches or reddens. Keep away from eyes and broken skin.
-Juicy fruit opens, creamy white flowers bloom, then warm musk-vanilla-cedar lingers with a berry glint."""
+RECIPE = (
+    "Kitchen J'adore, inspired-by (30 ml): base - musk 2.0 g, vanilla 0.8 g, "
+    "cedarwood 0.5 g, blackberry 0.4 g; heart - jasmine 1.2 g, lily-of-the-valley 0.9 g, "
+    "tuberose 0.7 g, freesia 0.6 g, rose 0.6 g, orchid 0.4 g, plum 0.4 g, violet 0.3 g; "
+    "top - pear 0.8 g, melon 0.6 g, magnolia 0.5 g, peach 0.5 g, mandarin 0.6 g, "
+    "bergamot 0.5 g; perfumer's alcohol to 30 ml. "
+    "Stir the base oils into the alcohol first, then add the heart florals, "
+    "and finish with the bright top notes so they stay fresh. "
+    "Cap, shake gently, and macerate in a cool dark cupboard for 3 weeks, shaking every few days. "
+    "Patch-test one drop on your inner elbow and wait 24 hours before wearing; "
+    "skip it if skin reddens or itches."
+)
 
 
 def main() -> None:
-    text = ENTRY.strip() + "\n"
-    assert 1 <= len(text) <= 900, len(text)
-    out_dir = Path("/output")
-    try:
-        out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "entry.txt").write_text(text, encoding="utf-8")
-    except OSError:
-        fallback = Path(os.getcwd()) / "output"
-        fallback.mkdir(parents=True, exist_ok=True)
-        (fallback / "entry.txt").write_text(text, encoding="utf-8")
+    assert 1 <= len(RECIPE) <= 900, len(RECIPE)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for child in out_dir.iterdir():
+        if child.is_file():
+            child.unlink()
+    target = out_dir / "entry.txt"
+    target.write_text(RECIPE, encoding="utf-8")
+    os.chmod(target, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
 
 
 if __name__ == "__main__":
